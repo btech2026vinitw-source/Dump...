@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Dump – Everyday Gear Store</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* =========================================================
+   1. CSS VARIABLES (colours live in one place so they are easy to change)
+   ========================================================= */
+    :root {
+      --bg: #f6f5fb;
+      --card: #ffffff;
+      --text: #1c1b2e;
+      --muted: #6d6b86;
+      --line: #e6e4f2;
+      --brand: #5b3df5;
+      /* main purple */
+      --brand-2: #ff5fa2;
+      /* pink accent */
+      --ok: #12a46b;
+      --shadow: 0 8px 30px rgba(60, 40, 140, .10);
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    /* Dark theme values (used automatically if the device is in dark mode) */
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #12111c;
+        --card: #1c1b2b;
+        --text: #f1f0fa;
+        --muted: #a09eba;
+        --line: #2d2b42;
+        --shadow: 0 8px 30px rgba(0, 0, 0, .4);
+        color-scheme: dark;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #12111c;
+      --card: #1c1b2b;
+      --text: #f1f0fa;
+      --muted: #a09eba;
+      --line: #2d2b42;
+      --shadow: 0 8px 30px rgba(0, 0, 0, .4);
+      color-scheme: dark;
+    }
+
+    /* =========================================================
+   2. BASIC RESET + PAGE STYLES
+   ========================================================= */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    body {
+      font-family: "Outfit", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* =========================================================
+   3. HEADER (logo, search box, cart button)
+   ========================================================= */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 0;
+    }
+
+    .logo {
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: -1px;
+    }
+
+    .logo span {
+      color: var(--brand);
+    }
+
+    .search {
+      flex: 1;
+      padding: 12px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+      font-size: .95rem;
+    }
+
+    .search:focus,
+    select:focus-visible,
+    button:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    .icon-btn {
+      position: relative;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-weight: 600;
+    }
+
+    .badge {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      min-width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--brand-2);
+      color: #fff;
+      font-size: .75rem;
+      display: grid;
+      place-items: center;
+      padding: 0 5px;
+    }
+
+    /* =========================================================
+   4. HERO BANNER
+   ========================================================= */
+    .hero {
+      margin: 28px 0;
+      padding: 48px 36px;
+      border-radius: 28px;
+      color: #fff;
+      background: linear-gradient(120deg, #5b3df5 0%, #8a4dff 55%, #ff5fa2 120%);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      overflow: hidden;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      line-height: 1.05;
+      letter-spacing: -1.5px;
+      max-width: 520px;
+    }
+
+    .hero p {
+      margin: 14px 0 22px;
+      opacity: .9;
+      max-width: 440px;
+    }
+
+    .hero button {
+      background: #fff;
+      color: #3b22c4;
+      font-weight: 700;
+      padding: 13px 26px;
+      border-radius: 999px;
+    }
+
+    .hero-image {
+      width: clamp(180px, 32vw, 340px);
+      height: clamp(180px, 32vw, 340px);
+      object-fit: cover;
+      border-radius: 50%;
+      border: 8px solid rgba(255, 255, 255, .18);
+      filter: drop-shadow(0 12px 20px rgba(0, 0, 0, .25));
+    }
+
+    /* =========================================================
+   5. FILTER BAR (category chips + sort dropdown)
+   ========================================================= */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-weight: 500;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+
+    .chip.active {
+      background: var(--brand);
+      color: #fff;
+      border-color: var(--brand);
+    }
+
+    select {
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--text);
+      font: inherit;
+    }
+
+    /* =========================================================
+   6. PRODUCT GRID + CARDS
+   ========================================================= */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 22px;
+      padding-bottom: 60px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 22px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      transition: transform .2s;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+    }
+
+    .thumb {
+      height: 170px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      font-size: 4.5rem;
+      overflow: hidden;
+    }
+
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card .cat {
+      font-size: .8rem;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+
+    .card h3 {
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .card .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+    }
+
+    .price {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .add-btn {
+      background: var(--brand);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-weight: 600;
+    }
+
+    .add-btn:hover {
+      background: #4a2fe0;
+    }
+
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      color: var(--muted);
+      padding: 60px 0;
+    }
+
+    /* =========================================================
+   7. CART DRAWER (slides in from the right)
+   ========================================================= */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 8, 30, .5);
+      opacity: 0;
+      pointer-events: none;
+      transition: .25s;
+      z-index: 30;
+    }
+
+    .overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(420px, 100%);
+      background: var(--card);
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform .3s;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .drawer-head h2 {
+      font-size: 1.3rem;
+    }
+
+    .close {
+      background: var(--bg);
+      color: var(--text);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+    }
+
+    .cart-items {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 20px;
+    }
+
+    .cart-item {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .cart-item .mini {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 1.9rem;
+      flex-shrink: 0;
+    }
+
+    .cart-item .mini img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: inherit;
+      display: block;
+    }
+
+    .cart-item .info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .cart-item .info b {
+      display: block;
+      font-size: .95rem;
+    }
+
+    .cart-item .info small {
+      color: var(--muted);
+    }
+
+    .qty {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .qty button {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--line);
+      font-weight: 700;
+    }
+
+    .remove {
+      background: none;
+      color: #e5484d;
+      font-size: .85rem;
+      font-weight: 600;
+    }
+
+    .cart-foot {
+      padding: 18px 20px;
+      border-top: 1px solid var(--line);
+    }
+
+    .coupon {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .coupon input {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+    }
+
+    .coupon button {
+      background: var(--text);
+      color: var(--bg);
+      padding: 0 16px;
+      border-radius: 12px;
+      font-weight: 600;
+    }
+
+    .line {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .line.total {
+      color: var(--text);
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin: 10px 0 14px;
+    }
+
+    .checkout {
+      width: 100%;
+      padding: 15px;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(120deg, var(--brand), var(--brand-2));
+    }
+
+    .checkout:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+
+    #couponMsg {
+      font-size: .85rem;
+      margin: -6px 0 10px;
+      min-height: 1.2em;
+    }
+
+    /* Small pop-up message at the bottom */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+      transform: translate(-50%, 30px);
+      background: var(--text);
+      color: var(--bg);
+      padding: 12px 22px;
+      border-radius: 999px;
+      opacity: 0;
+      transition: .3s;
+      z-index: 50;
+      pointer-events: none;
+      font-weight: 500;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* Mobile tweaks */
+    @media (max-width: 600px) {
+      .hero {
+        padding: 32px 22px;
+      }
+
+      .nav {
+        flex-wrap: wrap;
+      }
+
+      .search {
+        order: 3;
+        flex-basis: 100%;
+      }
+
+      .logo {
+        flex: 1;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ================= HEADER ================= -->
+  <header>
+    <div class="container nav">
+      <div class="logo">Dump<span>.</span></div>
+      <!-- oninput runs our JS function every time the user types -->
+      <input id="searchBox" class="search" type="search" placeholder="Search for headphones, shoes, lamps…"
+        oninput="renderProducts()">
+      <button class="icon-btn" onclick="openCart()">Cart <span class="badge" id="cartCount">0</span></button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ================= HERO ================= -->
+    <section class="hero">
+      <div>
+        <h1>Everyday gear, picked with care.</h1>
+        <p>Use code <b>SAVE10</b> in your cart for 10% off your order.</p>
+        <button onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">Start shopping</button>
+      </div>
+      <img class="hero-image"
+        src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=700&q=85"
+        alt="Wireless headphones">
+    </section>
+
+    <!-- ================= FILTERS ================= -->
+    <section id="shop" class="toolbar">
+      <div class="chips" id="chips"></div>
+      <select id="sortBox" onchange="renderProducts()" aria-label="Sort products">
+        <option value="default">Sort: Featured</option>
+        <option value="low">Price: Low to High</option>
+        <option value="high">Price: High to Low</option>
+        <option value="name">Name: A to Z</option>
+      </select>
+    </section>
+
+    <!-- Products are drawn into this div by JavaScript -->
+    <section class="grid" id="productGrid"></section>
+  </main>
+
+  <!-- ================= CART DRAWER ================= -->
+  <div class="overlay" id="overlay" onclick="closeCart()"></div>
+  <aside class="drawer" id="drawer" aria-label="Shopping cart">
+    <div class="drawer-head">
+      <h2>Your cart</h2>
+      <button class="close" onclick="closeCart()" aria-label="Close cart">✕</button>
+    </div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-foot">
+      <div class="coupon">
+        <input id="couponInput" placeholder="Coupon code">
+        <button onclick="applyCoupon()">Apply</button>
+      </div>
+      <div id="couponMsg"></div>
+      <div class="line"><span>Subtotal</span><span id="subtotal">₹0</span></div>
+      <div class="line"><span>Discount</span><span id="discount">−₹0</span></div>
+      <div class="line total"><span>Total</span><span id="total">₹0</span></div>
+      <button class="checkout" id="checkoutBtn" onclick="checkout()">Place order</button>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* =========================================================
+       1. PRODUCT DATA
+       An array of objects. Each object is one product.
+       Each product includes a real photo URL in the img field.
+       ========================================================= */
+    const products = [
+      {
+        id: 1,
+        name: "Wireless Headphones",
+        category: "Electronics",
+        price: 2499,
+        img: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=700&q=85",
+        color: "#e4defd"
+      },
+
+      {
+        id: 2,
+        name: "Smart Watch",
+        category: "Electronics",
+        price: 3999,
+        img: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=85",
+        color: "#d9f1ff"
+      },
+
+      {
+        id: 3,
+        name: "Bluetooth Speaker",
+        category: "Electronics", price: 1799,
+        img: "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=700&q=85",
+        color: "#ffe1ec"
+      },
+
+      {
+        id: 4,
+        name: "Mechanical Keyboard",
+        category: "Electronics", price: 3299,
+        img: "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=700&q=85",
+        color: "#e2f7e9"
+      },
+      {
+        id: 5,
+        name: "Running Sneakers",
+        category: "Fashion", price: 2899,
+        img: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=700&q=85",
+        color: "#ffe9d1"
+      },
+      {
+        id: 6,
+        name: "Classic Sunglasses",
+        category: "Fashion", price: 899,
+        img: "https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=700&q=85",
+        color: "#fff3c4"
+      },
+      {
+        id: 7,
+        name: "Cozy Hoodie",
+        category: "Fashion",
+        price: 1499,
+        img: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=700&q=85",
+        color: "#e4defd"
+      },
+      {
+        id: 8,
+        name: "Travel Backpack",
+        category: "Accessories",
+        price: 1999,
+        img: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=700&q=85",
+        color: "#d9f1ff"
+      },
+      {
+        id: 9,
+        name: "Steel Water Bottle",
+        category: "Accessories",
+        price: 599,
+        img: "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=700&q=85",
+        color: "#e2f7e9"
+      },
+      {
+        id: 10, name: "Leather Wallet",
+        category: "Accessories",
+        price: 799,
+        img: "https://images.unsplash.com/photo-1627123424574-724758c5bb77?auto=format&fit=crop&w=700&q=85",
+        color: "#ffe1ec"
+      },
+      {
+        id: 11, name: "Desk Lamp",
+        category: "Home",
+        price: 1199,
+        img: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=700&q=85",
+        color: "#fff3c4"
+      },
+      {
+        id: 12, name: "Ceramic Mug Set",
+        category: "Home",
+        price: 699,
+        img: "https://images.unsplash.com/photo-1514222134-b57cbb8da72d?auto=format&fit=crop&w=700&q=85",
+        color: "#ffe9d1"
+      }
+    ];
+
+    const categories = ["All", "Electronics", "Fashion", "Accessories", "Home"];
+
+    /* =========================================================
+       2. STATE (the data our page remembers while running)
+       ========================================================= */
+    let cart = [];                 // list of { id, qty }
+    let selectedCategory = "All";  // which chip is active
+    let discountPercent = 0;       // set to 10 when SAVE10 is applied
+
+    /* =========================================================
+       3. LOCAL STORAGE
+       localStorage keeps small data in the browser even after the
+       page is closed. It only stores TEXT, so we convert the cart
+       array to a string with JSON.stringify and back with JSON.parse.
+       ========================================================= */
+    function saveCart() {
+      try {
+        localStorage.setItem("dumpCart", JSON.stringify(cart));
+      } catch (e) { }
+    }
+
+
+    function loadCart() {
+      try {
+        const saved = localStorage.getItem("dumpCart");  // returns null if nothing saved
+        if (saved) cart = JSON.parse(saved);
+      }
+      catch (e) {
+        cart = [];
+      }
+    }
+
+    /* Helper: format a number as Indian rupees, e.g. 2499 -> ₹2,499 */
+    function money(n) { return "₹" + n.toLocaleString("en-IN"); }
+
+    /* =========================================================
+       4. SHOW CATEGORY CHIPS
+       ========================================================= */
+    function renderChips() {
+      const box = document.getElementById("chips");
+      box.innerHTML = "";
+      categories.forEach(function (cat) {
+        const btn = document.createElement("button");
+        btn.className = "chip" + (cat === selectedCategory ? " active" : "");
+        btn.textContent = cat;
+        btn.onclick = function () {
+          selectedCategory = cat;   // remember the choice
+          renderChips();            // redraw chips (to move the highlight)
+          renderProducts();         // redraw products
+        };
+        box.appendChild(btn);
+      });
+    }
+
+    /* =========================================================
+       5. SHOW PRODUCTS (search + filter + sort all happen here)
+       ========================================================= */
+    function renderProducts() {
+      const text = document.getElementById("searchBox").value.toLowerCase().trim();
+      const sort = document.getElementById("sortBox").value;
+
+      // filter(): keep only products that match the search text AND category
+      let list = products.filter(function (p) {
+        const matchesText = p.name.toLowerCase().includes(text);
+        const matchesCategory = selectedCategory === "All" || p.category === selectedCategory;
+        return matchesText && matchesCategory;
+      });
+
+      // sort(): reorder the list based on the dropdown
+      if (sort === "low") list.sort(function (a, b) { return a.price - b.price; });
+      if (sort === "high") list.sort(function (a, b) { return b.price - a.price; });
+      if (sort === "name") list.sort(function (a, b) { return a.name.localeCompare(b.name); });
+
+      const grid = document.getElementById("productGrid");
+
+      if (list.length === 0) {
+        grid.innerHTML = '<p class="empty">No products found. Try a different search or category.</p>';
+        return;
+      }
+
+      // Build the HTML for every product card and put it in the grid
+      grid.innerHTML = list.map(function (p) {
+        return `
+      <article class="card">
+        <div class="thumb" style="background:${p.color}">
+          <img src="${p.img}" alt="${p.name}">
+        </div>
+        <div class="cat">${p.category}</div>
+        <h3>${p.name}</h3>
+        <div class="row">
+          <span class="price">${money(p.price)}</span>
+          <button class="add-btn" onclick="addToCart(${p.id})">Add</button>
+        </div>
+      </article>`;
+      }).join("");
+    }
+
+    /* =========================================================
+       6. CART FUNCTIONS
+       ========================================================= */
+
+    // Add a product. If it is already in the cart, just increase qty.
+    function addToCart(id) {
+      const item = cart.find(function (c) { return c.id === id; });
+      if (item) { item.qty++; }
+      else { cart.push({ id: id, qty: 1 }); }
+      saveCart();
+      renderCart();
+      showToast("Added to cart");
+    }
+
+    // Change quantity by +1 or -1. If it reaches 0, remove the item.
+    function changeQty(id, change) {
+      const item = cart.find(function (c) { return c.id === id; });
+      if (!item) return;
+      item.qty += change;
+      if (item.qty <= 0) { removeFromCart(id); return; }
+      saveCart();
+      renderCart();
+    }
+
+    // Remove a product completely (keep every item whose id is different)
+    function removeFromCart(id) {
+      cart = cart.filter(function (c) { return c.id !== id; });
+      saveCart();
+      renderCart();
+    }
+
+    // Redraw the cart drawer and recalculate all totals
+    function renderCart() {
+      const box = document.getElementById("cartItems");
+      let subtotal = 0, count = 0;
+
+      if (cart.length === 0) {
+        box.innerHTML = '<p class="empty">Your cart is empty. Add something you like!</p>';
+      } else {
+        box.innerHTML = cart.map(function (c) {
+          const p = products.find(function (x) { return x.id === c.id; });
+          subtotal += p.price * c.qty;   // price x quantity
+          count += c.qty;
+          return `
+        <div class="cart-item">
+          <div class="mini" style="background:${p.color}">
+            <img src="${p.img}" alt="">
+          </div>
+          <div class="info">
+            <b>${p.name}</b>
+            <small>${money(p.price)} each</small>
+            <div class="qty">
+              <button onclick="changeQty(${p.id}, -1)" aria-label="Decrease quantity">−</button>
+              <span>${c.qty}</span>
+              <button onclick="changeQty(${p.id}, 1)" aria-label="Increase quantity">+</button>
+            </div>
+          </div>
+          <div style="text-align:right">
+            <b>${money(p.price * c.qty)}</b><br>
+            <button class="remove" onclick="removeFromCart(${p.id})">Remove</button>
+          </div>
+        </div>`;
+        }).join("");
+      }
+
+      // Maths for the totals
+      const discount = Math.round(subtotal * discountPercent / 100);
+      const total = subtotal - discount;
+
+      document.getElementById("subtotal").textContent = money(subtotal);
+      document.getElementById("discount").textContent = "−" + money(discount);
+      document.getElementById("total").textContent = money(total);
+      document.getElementById("cartCount").textContent = count;
+      document.getElementById("checkoutBtn").disabled = cart.length === 0;
+    }
+
+    /* =========================================================
+       7. EXTRA FEATURES: coupon, checkout, toast, open/close cart
+       ========================================================= */
+    function applyCoupon() {
+      const code = document.getElementById("couponInput").value.trim().toUpperCase();
+      const msg = document.getElementById("couponMsg");
+      if (code === "SAVE10") {
+        discountPercent = 10;
+        msg.style.color = "var(--ok)";
+        msg.textContent = "Coupon applied: 10% off";
+      } else {
+        discountPercent = 0;
+        msg.style.color = "#e5484d";
+        msg.textContent = "That code is not valid. Try SAVE10.";
+      }
+      renderCart();
+    }
+
+    function checkout() {
+      cart = [];               // empty the cart
+      discountPercent = 0;
+      saveCart();
+      document.getElementById("couponMsg").textContent = "";
+      document.getElementById("couponInput").value = "";
+      renderCart();
+      closeCart();
+      showToast("Order placed. Thank you!");
+    }
+
+    function openCart() {
+      document.getElementById("drawer").classList.add("open");
+      document.getElementById("overlay").classList.add("show");
+
+    }
+    function closeCart() {
+      document.getElementById("drawer").classList.remove("open");
+      document.getElementById("overlay").classList.remove("show");
+
+    }
+
+    // Show a small message at the bottom for 1.8 seconds
+    function showToast(message) {
+      const t = document.getElementById("toast");
+      t.textContent = message;
+      t.classList.add("show");
+      setTimeout(function () { t.classList.remove("show"); }, 1800);
+    }
+
+    /* =========================================================
+       8. START THE APP
+       This runs once when the page loads.
+       ========================================================= */
+    loadCart();      // get any saved cart from localStorage
+    renderChips();   // draw category buttons
+    renderProducts();// draw product cards
+    renderCart();    // draw cart (and the badge number)
+  </script>
+</body>
+
+</html>
